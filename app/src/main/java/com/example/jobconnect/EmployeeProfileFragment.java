@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.jobconnect.databinding.FragmentEmployeeProfileBinding;
 import com.google.firebase.auth.FirebaseAuth;
@@ -23,7 +24,8 @@ public class EmployeeProfileFragment extends Fragment {
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container,
+            LayoutInflater inflater,
+            ViewGroup container,
             Bundle savedInstanceState) {
 
         binding = FragmentEmployeeProfileBinding.inflate(inflater, container, false);
@@ -31,7 +33,10 @@ public class EmployeeProfileFragment extends Fragment {
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(
+            @NonNull View view,
+            @Nullable Bundle savedInstanceState) {
+
         super.onViewCreated(view, savedInstanceState);
 
         uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -39,9 +44,26 @@ public class EmployeeProfileFragment extends Fragment {
                 .getReference("Employees")
                 .child(uid);
 
+        // 🔹 Load existing profile data (if available)
+        loadEmployeeProfile();
+
         binding.btnSaveProfile.setOnClickListener(v -> saveProfile());
     }
 
+    // ---------------- LOAD PROFILE (PRE-FILL) ----------------
+    private void loadEmployeeProfile() {
+
+        employeeRef.get().addOnSuccessListener(snapshot -> {
+            if (snapshot.exists()) {
+                binding.etName.setText(snapshot.child("name").getValue(String.class));
+                binding.etPhone.setText(snapshot.child("phone").getValue(String.class));
+                binding.etDepartment.setText(snapshot.child("department").getValue(String.class));
+                binding.etSkills.setText(snapshot.child("skills").getValue(String.class));
+            }
+        });
+    }
+
+    // ---------------- SAVE / UPDATE PROFILE ----------------
     private void saveProfile() {
 
         String name = binding.etName.getText().toString().trim();
@@ -49,36 +71,50 @@ public class EmployeeProfileFragment extends Fragment {
         String department = binding.etDepartment.getText().toString().trim();
         String skills = binding.etSkills.getText().toString().trim();
 
-        // 🔴 Name validation
+        // 🔴 Validation
         if (name.isEmpty()) {
             binding.etName.setError("Name is required");
             binding.etName.requestFocus();
             return;
         }
 
-        // 🔴 Phone validation
         if (phone.isEmpty()) {
             binding.etPhone.setError("Phone number is required");
             binding.etPhone.requestFocus();
             return;
         }
 
-        // Must be exactly 10 digits
         if (!phone.matches("\\d{10}")) {
             binding.etPhone.setError("Enter a valid 10-digit phone number");
             binding.etPhone.requestFocus();
             return;
         }
 
-        // ✅ All validations passed → save to database
+        if (department.isEmpty()) {
+            binding.etDepartment.setError("Department is required");
+            binding.etDepartment.requestFocus();
+            return;
+        }
+
+        // ✅ Save / Update in Firebase
         employeeRef.child("name").setValue(name);
         employeeRef.child("phone").setValue(phone);
         employeeRef.child("department").setValue(department);
-        employeeRef.child("skills").setValue(skills);
+        employeeRef.child("skills").setValue(skills)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(
+                            getContext(),
+                            "Profile saved successfully",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    goToDashboard();
+                });
+    }
 
-        Toast.makeText(getContext(),
-                "Profile saved successfully",
-                Toast.LENGTH_SHORT).show();
+    // ---------------- NAVIGATION ----------------
+    private void goToDashboard() {
+        NavHostFragment.findNavController(this)
+                .navigate(R.id.action_EmployeeProfileFragment_to_SecondFragment);
     }
 
     @Override

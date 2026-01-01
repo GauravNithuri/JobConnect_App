@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.jobconnect.databinding.FragmentPostJobBinding;
 import com.google.firebase.auth.FirebaseAuth;
@@ -26,31 +27,41 @@ public class PostJobFragment extends Fragment {
     private String jobKey = null;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(
+            LayoutInflater inflater,
+            ViewGroup container,
+            Bundle savedInstanceState) {
 
         binding = FragmentPostJobBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(
+            @NonNull View view,
+            @Nullable Bundle savedInstanceState) {
+
         super.onViewCreated(view, savedInstanceState);
 
         uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         jobsRef = FirebaseDatabase.getInstance().getReference("Jobs");
-        employerRef = FirebaseDatabase.getInstance().getReference("Employers").child(uid);
+        employerRef = FirebaseDatabase.getInstance()
+                .getReference("Employers")
+                .child(uid);
 
-        // Check if EDIT mode
+        // Check EDIT mode
         if (getArguments() != null && getArguments().containsKey("jobKey")) {
             isEditMode = true;
             jobKey = getArguments().getString("jobKey");
             loadJobForEdit();
         }
 
-        employerRef.child("companyName").get().addOnSuccessListener(snapshot -> {
-            companyName = snapshot.exists() ? snapshot.getValue(String.class) : "";
-        });
+        employerRef.child("companyName").get()
+                .addOnSuccessListener(snapshot ->
+                        companyName = snapshot.exists()
+                                ? snapshot.getValue(String.class)
+                                : ""
+                );
 
         binding.btnSaveJob.setOnClickListener(v -> {
             if (isEditMode) {
@@ -76,10 +87,13 @@ public class PostJobFragment extends Fragment {
 
         counterRef.get().addOnSuccessListener(snapshot -> {
 
-            long last = snapshot.exists() ? snapshot.getValue(Long.class) : 0;
-            long next = last + 1;
+            long last = snapshot.exists()
+                    ? snapshot.getValue(Long.class)
+                    : 0;
 
+            long next = last + 1;
             String jobId = "JOB-" + next;
+
             counterRef.setValue(next);
 
             Job job = new Job(
@@ -92,11 +106,14 @@ public class PostJobFragment extends Fragment {
             );
 
             jobsRef.push().setValue(job)
-                    .addOnSuccessListener(aVoid ->
-                            Toast.makeText(getContext(),
-                                    "Job posted successfully",
-                                    Toast.LENGTH_SHORT).show()
-                    );
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(
+                                getContext(),
+                                "Job posted successfully",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        goToDashboard();
+                    });
         });
     }
 
@@ -125,13 +142,23 @@ public class PostJobFragment extends Fragment {
 
         if (!validate(title, department, skills)) return;
 
-        jobsRef.child(jobKey).child("title").setValue(title);
-        jobsRef.child(jobKey).child("department").setValue(department);
-        jobsRef.child(jobKey).child("requiredSkills").setValue(skills);
-
-        Toast.makeText(getContext(), "Job updated successfully", Toast.LENGTH_SHORT).show();
+        jobsRef.child(jobKey)
+                .child("title").setValue(title);
+        jobsRef.child(jobKey)
+                .child("department").setValue(department);
+        jobsRef.child(jobKey)
+                .child("requiredSkills").setValue(skills)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(
+                            getContext(),
+                            "Job updated successfully",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    goToDashboard();
+                });
     }
 
+    // ---------------- VALIDATION ----------------
     private boolean validate(String title, String dept, String skills) {
 
         if (title.isEmpty()) {
@@ -147,6 +174,12 @@ public class PostJobFragment extends Fragment {
             return false;
         }
         return true;
+    }
+
+    // ---------------- NAVIGATION ----------------
+    private void goToDashboard() {
+        NavHostFragment.findNavController(this)
+                .navigate(R.id.action_PostJobFragment_to_SecondFragment);
     }
 
     @Override

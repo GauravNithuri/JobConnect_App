@@ -50,16 +50,17 @@
         android:layout_height="wrap_content">
 
         <Button
+            android:id="@+id/btnMyProfile"
+            android:text="My Profile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <Button
             android:id="@+id/btnViewEmployeeJobs"
             android:text="View Jobs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
-        <Button
-            android:id="@+id/btnMyProfile"
-            android:text="My Profile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
     </LinearLayout>
 
 </LinearLayout>

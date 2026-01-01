@@ -9,10 +9,10 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="JobConnect"
-        android:textSize="26sp"
+        android:text="HireHub"
+        android:textSize="40sp"
         android:textStyle="bold"
-        android:layout_marginBottom="24dp" />
+        android:layout_marginBottom="125dp" />
 
     <EditText
         android:id="@+id/etEmail"
@@ -46,7 +46,8 @@
 
         <RadioButton
             android:id="@+id/rbEmployee"
-            android:text="Employee"/>
+            android:text="Employee"
+            android:layout_marginHorizontal="10dp"/>
 
         <RadioButton
             android:id="@+id/rbEmployer"
@@ -64,6 +65,7 @@
         android:id="@+id/btnSignup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Sign Up"/>
+        android:text="Sign Up"
+        android:layout_marginBottom="100dp"/>
 
 </LinearLayout>

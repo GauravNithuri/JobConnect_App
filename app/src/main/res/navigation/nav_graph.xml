@@ -46,12 +46,27 @@
     <fragment
         android:id="@+id/EmployeeProfileFragment"
         android:name="com.example.jobconnect.EmployeeProfileFragment"
-        android:label="Employee Profile" />
+        android:label="Employee Profile">
+
+        <action
+            android:id="@+id/action_EmployeeProfileFragment_to_SecondFragment"
+            app:destination="@id/SecondFragment"
+            app:popUpTo="@id/SecondFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <fragment
         android:id="@+id/PostJobFragment"
         android:name="com.example.jobconnect.PostJobFragment"
-        android:label="Post Job" />
+        android:label="Post Job">
+
+        <action
+            android:id="@+id/action_PostJobFragment_to_SecondFragment"
+            app:destination="@id/SecondFragment"
+            app:popUpTo="@id/SecondFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
 
     <fragment
         android:id="@+id/EmployerJobsFragment"
