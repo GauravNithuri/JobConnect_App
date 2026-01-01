@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/FirstFragment">
+
+    <fragment
+        android:id="@+id/FirstFragment"
+        android:name="com.example.jobconnect.FirstFragment"
+        android:label="@string/first_fragment_label"
+        tools:layout="@layout/fragment_first">
+
+        <action
+            android:id="@+id/action_FirstFragment_to_SecondFragment"
+            app:destination="@id/SecondFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/SecondFragment"
+        android:name="com.example.jobconnect.SecondFragment"
+        android:label="@string/second_fragment_label"
+        tools:layout="@layout/fragment_second">
+
+        <action
+            android:id="@+id/action_SecondFragment_to_FirstFragment"
+            app:destination="@id/FirstFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_EmployeeProfileFragment"
+            app:destination="@id/EmployeeProfileFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_PostJobFragment"
+            app:destination="@id/PostJobFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_EmployerJobsFragment"
+            app:destination="@id/EmployerJobsFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_EmployeeJobsFragment"
+            app:destination="@id/EmployeeJobsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/EmployeeProfileFragment"
+        android:name="com.example.jobconnect.EmployeeProfileFragment"
+        android:label="Employee Profile" />
+
+    <fragment
+        android:id="@+id/PostJobFragment"
+        android:name="com.example.jobconnect.PostJobFragment"
+        android:label="Post Job" />
+
+    <fragment
+        android:id="@+id/EmployerJobsFragment"
+        android:name="com.example.jobconnect.EmployerJobsFragment"
+        android:label="My Jobs">
+
+        <action
+            android:id="@+id/action_EmployerJobsFragment_to_PostJobFragment"
+            app:destination="@id/PostJobFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/EmployeeJobsFragment"
+        android:name="com.example.jobconnect.EmployeeJobsFragment"
+        android:label="Jobs" />
+
+
+</navigation>

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "835386078970",
+    "firebase_url": "https://jobsearchapp-d432d-default-rtdb.firebaseio.com",
+    "project_id": "jobsearchapp-d432d",
+    "storage_bucket": "jobsearchapp-d432d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:835386078970:android:bd2157d108e5bce3237b43",
+        "android_client_info": {
+          "package_name": "com.example.jobconnect"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpH8Vi1aZ-69crzWJCpiUzwdVtFK-maG0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
