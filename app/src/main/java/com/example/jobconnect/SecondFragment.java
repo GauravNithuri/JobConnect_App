@@ -55,11 +55,19 @@ public class SecondFragment extends Fragment {
         binding.layoutEmployer.setVisibility(View.GONE);
         binding.tvDashboardTitle.setText("Employee Dashboard");
 
+        // View all jobs
         binding.btnViewEmployeeJobs.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.action_SecondFragment_to_EmployeeJobsFragment)
         );
 
+        // Applied jobs
+        binding.btnAppliedJobs.setOnClickListener(v ->
+                NavHostFragment.findNavController(this)
+                        .navigate(R.id.action_SecondFragment_to_AppliedJobsFragment)
+        );
+
+        // Profile
         binding.btnMyProfile.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.action_SecondFragment_to_EmployeeProfileFragment)
@@ -79,6 +87,11 @@ public class SecondFragment extends Fragment {
         binding.btnViewEmployerJobs.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.action_SecondFragment_to_EmployerJobsFragment)
+        );
+
+        binding.btnViewApplicants.setOnClickListener(v ->
+                NavHostFragment.findNavController(this)
+                        .navigate(R.id.action_SecondFragment_to_EmployerApplicantsFragment)
         );
     }
 

@@ -41,6 +41,14 @@
         <action
             android:id="@+id/action_SecondFragment_to_EmployeeJobsFragment"
             app:destination="@id/EmployeeJobsFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_AppliedJobsFragment"
+            app:destination="@id/AppliedJobsFragment" />
+
+        <action
+            android:id="@+id/action_SecondFragment_to_EmployerApplicantsFragment"
+            app:destination="@id/EmployerApplicantsFragment" />
     </fragment>
 
     <fragment
@@ -67,7 +75,6 @@
             app:popUpToInclusive="true" />
     </fragment>
 
-
     <fragment
         android:id="@+id/EmployerJobsFragment"
         android:name="com.example.jobconnect.EmployerJobsFragment"
@@ -83,5 +90,14 @@
         android:name="com.example.jobconnect.EmployeeJobsFragment"
         android:label="Jobs" />
 
+    <fragment
+        android:id="@+id/AppliedJobsFragment"
+        android:name="com.example.jobconnect.AppliedJobsFragment"
+        android:label="Applied Jobs"/>
+
+    <fragment
+        android:id="@+id/EmployerApplicantsFragment"
+        android:name="com.example.jobconnect.EmployerApplicantsFragment"
+        android:label="Applicants" />
 
 </navigation>
