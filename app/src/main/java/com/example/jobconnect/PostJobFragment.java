@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,7 +21,6 @@ public class PostJobFragment extends Fragment {
     private DatabaseReference jobsRef, employerRef;
     private String uid, companyName;
 
-    // Edit mode variables
     private boolean isEditMode = false;
     private String jobKey = null;
 
@@ -49,7 +47,6 @@ public class PostJobFragment extends Fragment {
                 .getReference("Employers")
                 .child(uid);
 
-        // Check EDIT mode
         if (getArguments() != null && getArguments().containsKey("jobKey")) {
             isEditMode = true;
             jobKey = getArguments().getString("jobKey");
@@ -72,7 +69,6 @@ public class PostJobFragment extends Fragment {
         });
     }
 
-    // ---------------- POST JOB ----------------
     private void saveJob() {
 
         String title = binding.etJobTitle.getText().toString().trim();
@@ -107,24 +103,23 @@ public class PostJobFragment extends Fragment {
 
             jobsRef.push().setValue(job)
                     .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(
-                                getContext(),
-                                "Job posted successfully",
-                                Toast.LENGTH_SHORT
-                        ).show();
+
+                        ToastUtils.showToast(requireContext(),"Job posted successfully");
+
                         goToDashboard();
                     });
         });
     }
 
-    // ---------------- LOAD JOB FOR EDIT ----------------
     private void loadJobForEdit() {
 
         binding.tvTitle.setText("Edit Job");
         binding.btnSaveJob.setText("Save Job");
 
         jobsRef.child(jobKey).get().addOnSuccessListener(snapshot -> {
+
             Job job = snapshot.getValue(Job.class);
+
             if (job != null) {
                 binding.etJobTitle.setText(job.title);
                 binding.etDepartment.setText(job.department);
@@ -133,7 +128,6 @@ public class PostJobFragment extends Fragment {
         });
     }
 
-    // ---------------- UPDATE JOB ----------------
     private void updateJob() {
 
         String title = binding.etJobTitle.getText().toString().trim();
@@ -144,46 +138,49 @@ public class PostJobFragment extends Fragment {
 
         jobsRef.child(jobKey)
                 .child("title").setValue(title);
+
         jobsRef.child(jobKey)
                 .child("department").setValue(department);
+
         jobsRef.child(jobKey)
                 .child("requiredSkills").setValue(skills)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(
-                            getContext(),
-                            "Job updated successfully",
-                            Toast.LENGTH_SHORT
-                    ).show();
+
+                    ToastUtils.showToast(requireContext(),"Job updated successfully");
+
                     goToDashboard();
                 });
     }
 
-    // ---------------- VALIDATION ----------------
     private boolean validate(String title, String dept, String skills) {
 
         if (title.isEmpty()) {
             binding.etJobTitle.setError("Required");
             return false;
         }
+
         if (dept.isEmpty()) {
             binding.etDepartment.setError("Required");
             return false;
         }
+
         if (skills.isEmpty()) {
             binding.etSkills.setError("Required");
             return false;
         }
+
         return true;
     }
 
-    // ---------------- NAVIGATION ----------------
     private void goToDashboard() {
+
         NavHostFragment.findNavController(this)
                 .navigate(R.id.action_PostJobFragment_to_SecondFragment);
     }
 
     @Override
     public void onDestroyView() {
+
         super.onDestroyView();
         binding = null;
     }

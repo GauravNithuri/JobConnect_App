@@ -3,7 +3,6 @@ package com.example.jobconnect;
 import android.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,6 +43,7 @@ public class EmployerJobAdapter
                 parent,
                 false
         );
+
         return new JobViewHolder(binding);
     }
 
@@ -61,25 +61,25 @@ public class EmployerJobAdapter
 
         // Delete job
         holder.binding.btnDelete.setOnClickListener(v -> {
+
             new AlertDialog.Builder(v.getContext())
                     .setTitle("Delete Job")
                     .setMessage("Are you sure?")
                     .setPositiveButton("Yes", (d, w) -> {
+
                         FirebaseDatabase.getInstance()
                                 .getReference("Jobs")
                                 .child(key)
                                 .removeValue();
-                        Toast.makeText(
-                                v.getContext(),
-                                "Job deleted",
-                                Toast.LENGTH_SHORT
-                        ).show();
+
+                        ToastUtils.showToast(v.getContext(),"Job deleted");
+
                     })
                     .setNegativeButton("No", null)
                     .show();
         });
 
-        // Edit job → delegate to fragment
+        // Edit job
         holder.binding.btnEdit.setOnClickListener(v ->
                 editListener.onEditClick(key)
         );
@@ -91,6 +91,7 @@ public class EmployerJobAdapter
     }
 
     static class JobViewHolder extends RecyclerView.ViewHolder {
+
         ItemJobCardBinding binding;
 
         JobViewHolder(ItemJobCardBinding binding) {

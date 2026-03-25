@@ -4,7 +4,7 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
+import android.telephony.SmsManager;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -58,30 +58,24 @@ public class EmployeeJobAdapter
     // ---------------- CHECK IF ALREADY APPLIED ----------------
     private void checkApplicationStatus(Job job, JobViewHolder holder) {
 
-        DatabaseReference jobsRef = FirebaseDatabase.getInstance()
-                .getReference("Jobs");
+        if (job.firebaseKey == null) {
+            return;
+        }
 
-        jobsRef.orderByChild("jobId")
-                .equalTo(job.jobId)
-                .get()
-                .addOnSuccessListener(snapshot -> {
+        DatabaseReference appRef = FirebaseDatabase.getInstance()
+                .getReference("Jobs")
+                .child(job.firebaseKey)
+                .child("Applications")
+                .child(employeeUid);
 
-                    for (var ds : snapshot.getChildren()) {
+        appRef.get().addOnSuccessListener(snapshot -> {
 
-                        DatabaseReference appRef = ds.getRef()
-                                .child("Applications")
-                                .child(employeeUid);
-
-                        appRef.get().addOnSuccessListener(appSnap -> {
-
-                            if (appSnap.exists()) {
-                                setAppliedState(holder);
-                            } else {
-                                setApplyState(job, holder);
-                            }
-                        });
-                    }
-                });
+            if (snapshot.exists()) {
+                setAppliedState(holder);
+            } else {
+                setApplyState(job, holder);
+            }
+        });
     }
 
     // ---------------- APPLY STATE ----------------
@@ -100,55 +94,73 @@ public class EmployeeJobAdapter
 
         holder.binding.btnApply.setText("Applied");
         holder.binding.btnApply.setEnabled(false);
-        holder.binding.btnApply.setBackgroundColor(Color.GRAY);
+
+        holder.binding.btnApply.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(
+                        android.graphics.Color.parseColor("#16A34A")
+                )
+        );
+
+        holder.binding.btnApply.setTextColor(
+                android.graphics.Color.WHITE
+        );
     }
 
     // ---------------- APPLY JOB ----------------
     private void applyForJob(Job job, JobViewHolder holder) {
 
-        DatabaseReference jobsRef = FirebaseDatabase.getInstance()
-                .getReference("Jobs");
+        if (job.firebaseKey == null) {
+            return;
+        }
 
-        jobsRef.orderByChild("jobId")
-                .equalTo(job.jobId)
-                .get()
-                .addOnSuccessListener(snapshot -> {
+        DatabaseReference appRef = FirebaseDatabase.getInstance()
+                .getReference("Jobs")
+                .child(job.firebaseKey)
+                .child("Applications")
+                .child(employeeUid);
 
-                    for (var ds : snapshot.getChildren()) {
+        DatabaseReference employeeRef = FirebaseDatabase.getInstance()
+                .getReference("Employees")
+                .child(employeeUid);
 
-                        DatabaseReference appRef = ds.getRef()
-                                .child("Applications")
-                                .child(employeeUid);
+        employeeRef.get().addOnSuccessListener(empSnap -> {
 
-                        DatabaseReference employeeRef = FirebaseDatabase.getInstance()
-                                .getReference("Employees")
-                                .child(employeeUid);
+            appRef.child("name").setValue(empSnap.child("name").getValue());
+            appRef.child("phone").setValue(empSnap.child("phone").getValue());
+            appRef.child("skills").setValue(empSnap.child("skills").getValue());
+            appRef.child("status").setValue("Applied");
 
-                        employeeRef.get().addOnSuccessListener(empSnap -> {
+            FirebaseDatabase.getInstance()
+                    .getReference("Applications")
+                    .child(employeeUid)
+                    .child(job.firebaseKey)
+                    .setValue(true);
 
-                            appRef.child("name").setValue(empSnap.child("name").getValue());
-                            appRef.child("phone").setValue(empSnap.child("phone").getValue());
-                            appRef.child("skills").setValue(empSnap.child("skills").getValue());
-                            appRef.child("status").setValue("Applied");
+            ToastUtils.showToast(holder.itemView.getContext(), "Applied successfully");
 
-                            // ✅ GLOBAL APPLICATION TRACKING (CORRECT PLACE)
-                            FirebaseDatabase.getInstance()
-                                    .getReference("Applications")
-                                    .child(employeeUid)
-                                    .child(ds.getKey())   // jobFirebaseKey
-                                    .setValue(true);
+            setAppliedState(holder);
 
-                            Toast.makeText(holder.itemView.getContext(),
-                                    "Applied successfully",
-                                    Toast.LENGTH_SHORT).show();
-
-                            // 🔥 Update UI instantly
-                            setAppliedState(holder);
-                        });
-                    }
-                });
+            String phone = empSnap.child("phone").getValue(String.class);
+            sendConfirmationSMS(phone, job);
+        });
     }
 
+    private void sendConfirmationSMS(String phone, Job job) {
+
+        try {
+
+            if (phone == null || phone.isEmpty()) return;
+
+            String message = "You have successfully applied for the position of "
+                    + job.title + " at " + job.companyName + " via JobConnect.";
+
+            SmsManager smsManager = SmsManager.getDefault();
+            smsManager.sendTextMessage(phone, null, message, null, null);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public int getItemCount() {
@@ -156,6 +168,7 @@ public class EmployeeJobAdapter
     }
 
     static class JobViewHolder extends RecyclerView.ViewHolder {
+
         ItemEmployeeJobCardBinding binding;
 
         JobViewHolder(ItemEmployeeJobCardBinding binding) {

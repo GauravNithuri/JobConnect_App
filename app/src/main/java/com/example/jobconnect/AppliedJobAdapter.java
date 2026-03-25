@@ -7,7 +7,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.jobconnect.databinding.ItemEmployeeJobCardBinding;
+import com.example.jobconnect.databinding.ItemAppliedJobBinding;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -29,16 +29,19 @@ public class AppliedJobAdapter extends RecyclerView.Adapter<AppliedJobAdapter.Jo
     @NonNull
     @Override
     public JobViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemEmployeeJobCardBinding binding = ItemEmployeeJobCardBinding.inflate(
-                LayoutInflater.from(parent.getContext()),
-                parent,
-                false
-        );
+
+        ItemAppliedJobBinding binding =
+                ItemAppliedJobBinding.inflate(
+                        LayoutInflater.from(parent.getContext()),
+                        parent,
+                        false);
+
         return new JobViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull JobViewHolder holder, int position) {
+
         Job job = jobList.get(position);
         String jobKey = jobKeys.get(position);
 
@@ -47,15 +50,23 @@ public class AppliedJobAdapter extends RecyclerView.Adapter<AppliedJobAdapter.Jo
         holder.binding.tvDepartment.setText("Department: " + job.department);
         holder.binding.tvSkills.setText("Required Skills: " + job.requiredSkills);
 
-        // Set cancel button
-        holder.binding.btnApply.setText("Cancel Application");
-        holder.binding.btnApply.setEnabled(true);
+        // Force red color
+        holder.binding.btnCancelApplication.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(
+                        android.graphics.Color.parseColor("#EF4444")
+                )
+        );
 
-        holder.binding.btnApply.setOnClickListener(v -> cancelApplication(jobKey, position, holder));
+        holder.binding.btnCancelApplication.setTextColor(android.graphics.Color.WHITE);
+
+        // Cancel button click
+        holder.binding.btnCancelApplication.setOnClickListener(
+                v -> cancelApplication(jobKey, position, holder)
+        );
     }
 
-    // ---------------- CANCEL APPLICATION ----------------
     private void cancelApplication(String jobKey, int position, JobViewHolder holder) {
+
         DatabaseReference jobAppRef = FirebaseDatabase.getInstance()
                 .getReference("Jobs")
                 .child(jobKey)
@@ -67,26 +78,27 @@ public class AppliedJobAdapter extends RecyclerView.Adapter<AppliedJobAdapter.Jo
                 .child(employeeUid)
                 .child(jobKey);
 
-        // Remove from both nodes
-        jobAppRef.removeValue().addOnSuccessListener(aVoid -> {
-            employeeAppRef.removeValue().addOnSuccessListener(aVoid2 -> {
+        jobAppRef.removeValue().addOnSuccessListener(aVoid ->
+                employeeAppRef.removeValue().addOnSuccessListener(aVoid2 -> {
 
+                    Toast.makeText(holder.itemView.getContext(),
+                            "Application canceled",
+                            Toast.LENGTH_SHORT).show();
+
+                    jobList.remove(position);
+                    jobKeys.remove(position);
+
+                    notifyItemRemoved(position);
+                    notifyItemRangeChanged(position, jobList.size());
+
+                }).addOnFailureListener(e ->
+                        Toast.makeText(holder.itemView.getContext(),
+                                "Failed to cancel application",
+                                Toast.LENGTH_SHORT).show())
+        ).addOnFailureListener(e ->
                 Toast.makeText(holder.itemView.getContext(),
-                        "Application canceled",
-                        Toast.LENGTH_SHORT).show();
-
-                // Remove from local lists and update RecyclerView
-                jobList.remove(position);
-                jobKeys.remove(position);
-                notifyItemRemoved(position);
-                notifyItemRangeChanged(position, jobList.size());
-
-            }).addOnFailureListener(e -> Toast.makeText(holder.itemView.getContext(),
-                    "Failed to cancel application",
-                    Toast.LENGTH_SHORT).show());
-        }).addOnFailureListener(e -> Toast.makeText(holder.itemView.getContext(),
-                "Failed to cancel application",
-                Toast.LENGTH_SHORT).show());
+                        "Failed to cancel application",
+                        Toast.LENGTH_SHORT).show());
     }
 
     @Override
@@ -95,9 +107,10 @@ public class AppliedJobAdapter extends RecyclerView.Adapter<AppliedJobAdapter.Jo
     }
 
     static class JobViewHolder extends RecyclerView.ViewHolder {
-        ItemEmployeeJobCardBinding binding;
 
-        JobViewHolder(ItemEmployeeJobCardBinding binding) {
+        ItemAppliedJobBinding binding;
+
+        JobViewHolder(ItemAppliedJobBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }

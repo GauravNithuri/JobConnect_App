@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    android:elevation="6dp"
-    android:radius="15dp">
+    android:layout_margin="12dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="4dp"
+    app:cardBackgroundColor="@color/card">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,38 +16,69 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Job Title -->
+
         <TextView
             android:id="@+id/tvJobTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Job Title:"
+            android:text="Job Title"
+            android:textSize="20sp"
             android:textStyle="bold"
-            android:textSize="20sp"/>
+            android:textColor="@color/textPrimary"
+            android:layout_marginBottom="6dp"/>
+
+        <!-- Company -->
 
         <TextView
             android:id="@+id/tvCompany"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Company:"/>
+            android:text="Company:"
+            android:textSize="14sp"
+            android:textColor="@color/textSecondary"
+            android:layout_marginBottom="4dp"/>
+
+        <!-- Department -->
 
         <TextView
             android:id="@+id/tvDepartment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Department:"/>
+            android:text="Department:"
+            android:textSize="14sp"
+            android:textColor="@color/textSecondary"
+            android:layout_marginBottom="4dp"/>
+
+        <!-- Skills -->
 
         <TextView
             android:id="@+id/tvSkills"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Skills Required:"/>
+            android:text="Skills Required:"
+            android:textSize="14sp"
+            android:textColor="@color/textSecondary"
+            android:layout_marginBottom="12dp"/>
 
-        <Button
-            android:id="@+id/btnApply"
-            android:layout_width="wrap_content"
+        <!-- Apply Button -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Apply"
-            android:layout_marginTop="8dp" />
+            android:gravity="end">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnApply"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Apply"
+                android:textColor="@android:color/white"
+                android:backgroundTint="@color/primary"
+                app:cornerRadius="10dp"/>
+
+        </LinearLayout>
 
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+
+</com.google.android.material.card.MaterialCardView>

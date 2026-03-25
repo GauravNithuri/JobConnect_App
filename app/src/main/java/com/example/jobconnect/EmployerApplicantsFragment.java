@@ -48,24 +48,42 @@ public class EmployerApplicantsFragment extends Fragment {
             for (DataSnapshot jobSnap : snapshot.getChildren()) {
                 if (jobSnap.child("employerUid").getValue(String.class).equals(employerUid)) {
 
-                    // Check if job has applications
                     if (jobSnap.hasChild("Applications")) {
+
                         for (DataSnapshot appSnap : jobSnap.child("Applications").getChildren()) {
 
+                            String employeeUid = appSnap.getKey();
+
                             Applicant applicant = new Applicant();
+
                             applicant.name = appSnap.child("name").getValue(String.class);
                             applicant.phone = appSnap.child("phone").getValue(String.class);
                             applicant.skills = appSnap.child("skills").getValue(String.class);
                             applicant.jobTitle = jobSnap.child("title").getValue(String.class);
 
-                            applicantList.add(applicant);
-                            jobKeys.add(jobSnap.getKey());
+                            FirebaseDatabase.getInstance()
+                                    .getReference("Employees")
+                                    .child(employeeUid)
+                                    .child("email")
+                                    .get()
+                                    .addOnSuccessListener(emailSnap -> {
+
+                                        applicant.email = emailSnap.getValue(String.class);
+
+                                        applicantList.add(applicant);
+                                        jobKeys.add(jobSnap.getKey());
+
+                                        binding.rvApplicants.setAdapter(
+                                                new EmployerApplicantsAdapter(applicantList, jobKeys)
+                                        );
+                                    });
                         }
                     }
                 }
             }
 
             if (!applicantList.isEmpty()) {
+
                 binding.rvApplicants.setAdapter(
                         new EmployerApplicantsAdapter(applicantList, jobKeys)
                 );
@@ -79,10 +97,10 @@ public class EmployerApplicantsFragment extends Fragment {
         binding = null;
     }
 
-    // ----------------- Applicant model -----------------
     public static class Applicant {
         public String name;
         public String phone;
+        public String email;
         public String skills;
         public String jobTitle;
     }

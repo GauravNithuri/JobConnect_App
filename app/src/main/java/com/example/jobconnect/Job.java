@@ -2,6 +2,7 @@ package com.example.jobconnect;
 
 public class Job {
 
+    public String firebaseKey;
     public String jobId;          // JOB-1, JOB-2 (your reference ID)
     public String title;
     public String department;

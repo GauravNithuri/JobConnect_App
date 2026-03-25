@@ -2,7 +2,11 @@ package com.example.jobconnect;
 
 import android.os.Bundle;
 import android.view.View;
-
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import android.telephony.SmsManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -35,7 +39,7 @@ public class EmployeeJobsFragment extends Fragment {
     public void onViewCreated(
             @NonNull View view,
             @Nullable Bundle savedInstanceState) {
-
+        requestSmsPermission();
         binding.rvEmployeeJobs.setLayoutManager(
                 new LinearLayoutManager(getContext()));
 
@@ -44,15 +48,14 @@ public class EmployeeJobsFragment extends Fragment {
 
         jobsRef.addValueEventListener(
                 new com.google.firebase.database.ValueEventListener() {
-
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-
                         jobList.clear();
 
                         for (DataSnapshot ds : snapshot.getChildren()) {
                             Job job = ds.getValue(Job.class);
                             if (job != null) {
+                                job.firebaseKey = ds.getKey();   // ⭐ VERY IMPORTANT
                                 jobList.add(job);
                             }
                         }
@@ -65,5 +68,15 @@ public class EmployeeJobsFragment extends Fragment {
                     public void onCancelled(
                             @NonNull com.google.firebase.database.DatabaseError error) {}
                 });
+    }
+    private void requestSmsPermission() {
+
+        if (ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+
+            ActivityCompat.requestPermissions(requireActivity(),
+                    new String[]{Manifest.permission.SEND_SMS},
+                    100);
+        }
     }
 }

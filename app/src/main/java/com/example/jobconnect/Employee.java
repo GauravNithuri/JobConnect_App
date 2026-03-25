@@ -6,8 +6,10 @@ public class Employee {
     public String email;
     public String name;
     public String phone;
+    public String dob;
     public String department;
     public String skills;
+    public String profileImage;
 
     public Employee() {
         // Required for Firebase
@@ -18,7 +20,9 @@ public class Employee {
         this.email = email;
         this.name = "";
         this.phone = "";
+        this.dob = "";
         this.department = "";
         this.skills = "";
+        this.profileImage = "";
     }
 }

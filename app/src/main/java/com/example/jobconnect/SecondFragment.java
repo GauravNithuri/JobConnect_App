@@ -7,22 +7,21 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.jobconnect.databinding.FragmentSecondBinding;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 public class SecondFragment extends Fragment {
 
     private FragmentSecondBinding binding;
-    private DatabaseReference database;
-    private String uid;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container,
                              Bundle savedInstanceState) {
 
         binding = FragmentSecondBinding.inflate(inflater, container, false);
@@ -31,52 +30,68 @@ public class SecondFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+
         super.onViewCreated(view, savedInstanceState);
 
-        uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-        database = FirebaseDatabase.getInstance().getReference();
+        DrawerLayout drawer = getActivity().findViewById(R.id.drawerLayout);
 
-        checkUserRole();
+        if (drawer != null) {
+            drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+        }
+
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            return;
+        }
+
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        FirebaseDatabase.getInstance()
+                .getReference("Employees")
+                .child(uid)
+                .get()
+                .addOnSuccessListener(snapshot -> {
+
+                    if (snapshot.exists()) {
+                        showEmployeeDashboard();
+                    } else {
+                        showEmployerDashboard();
+                    }
+
+                });
     }
 
-    private void checkUserRole() {
-
-        database.child("Employees").child(uid).get().addOnSuccessListener(snapshot -> {
-            if (snapshot.exists()) {
-                showEmployeeDashboard();
-            } else {
-                showEmployerDashboard();
-            }
-        });
-    }
+    // ---------------- EMPLOYEE DASHBOARD ----------------
 
     private void showEmployeeDashboard() {
+
         binding.layoutEmployee.setVisibility(View.VISIBLE);
         binding.layoutEmployer.setVisibility(View.GONE);
+
         binding.tvDashboardTitle.setText("Employee Dashboard");
 
-        // View all jobs
+        binding.btnMyProfile.setOnClickListener(v ->
+                NavHostFragment.findNavController(this)
+                        .navigate(R.id.action_SecondFragment_to_EmployeeProfileFragment)
+        );
+
         binding.btnViewEmployeeJobs.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.action_SecondFragment_to_EmployeeJobsFragment)
         );
 
-        // Applied jobs
         binding.btnAppliedJobs.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.action_SecondFragment_to_AppliedJobsFragment)
         );
-
-        // Profile
-        binding.btnMyProfile.setOnClickListener(v ->
-                NavHostFragment.findNavController(this)
-                        .navigate(R.id.action_SecondFragment_to_EmployeeProfileFragment)
-        );
     }
 
+    // ---------------- EMPLOYER DASHBOARD ----------------
+
     private void showEmployerDashboard() {
-        binding.layoutEmployer.setVisibility(View.VISIBLE);
+
         binding.layoutEmployee.setVisibility(View.GONE);
+        binding.layoutEmployer.setVisibility(View.VISIBLE);
+
         binding.tvDashboardTitle.setText("Employer Dashboard");
 
         binding.btnPostJob.setOnClickListener(v ->

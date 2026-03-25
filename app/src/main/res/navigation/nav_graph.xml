@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/FirstFragment"
         android:name="com.example.jobconnect.FirstFragment"
-        android:label="@string/first_fragment_label"
+        android:label="SignUp/Login"
         tools:layout="@layout/fragment_first">
 
         <action
@@ -19,7 +19,7 @@
     <fragment
         android:id="@+id/SecondFragment"
         android:name="com.example.jobconnect.SecondFragment"
-        android:label="@string/second_fragment_label"
+        android:label="Dashboard"
         tools:layout="@layout/fragment_second">
 
         <action
@@ -54,7 +54,7 @@
     <fragment
         android:id="@+id/EmployeeProfileFragment"
         android:name="com.example.jobconnect.EmployeeProfileFragment"
-        android:label="Employee Profile">
+        android:label="My Profile">
 
         <action
             android:id="@+id/action_EmployeeProfileFragment_to_SecondFragment"
@@ -66,7 +66,7 @@
     <fragment
         android:id="@+id/PostJobFragment"
         android:name="com.example.jobconnect.PostJobFragment"
-        android:label="Post Job">
+        android:label="Post a Job">
 
         <action
             android:id="@+id/action_PostJobFragment_to_SecondFragment"
@@ -78,7 +78,7 @@
     <fragment
         android:id="@+id/EmployerJobsFragment"
         android:name="com.example.jobconnect.EmployerJobsFragment"
-        android:label="My Jobs">
+        android:label="Posted Jobs">
 
         <action
             android:id="@+id/action_EmployerJobsFragment_to_PostJobFragment"
@@ -99,5 +99,10 @@
         android:id="@+id/EmployerApplicantsFragment"
         android:name="com.example.jobconnect.EmployerApplicantsFragment"
         android:label="Applicants" />
+
+    <fragment
+        android:id="@+id/ApplicantDetailFragment"
+        android:name="com.example.jobconnect.ApplicantDetailFragment"
+        android:label="Applicant Details" />
 
 </navigation>
